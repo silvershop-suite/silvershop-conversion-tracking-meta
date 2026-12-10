@@ -48,6 +48,34 @@ class MetaPixelTest extends SapphireTest
         $this->assertStringContainsString('"currency":"EUR"', $js);
     }
 
+    public function testStandardEventsUseTrack(): void
+    {
+        $standard = [
+            EventName::VIEW_CONTENT,
+            EventName::ADD_TO_CART,
+            EventName::INITIATE_CHECKOUT,
+            EventName::ADD_PAYMENT_INFO,
+            EventName::PURCHASE,
+        ];
+        foreach ($standard as $name) {
+            $js = MetaPixel::create()->trackScript($this->event($name));
+            $this->assertStringStartsWith("fbq('track',\"" . $name->metaName() . '"', $js);
+        }
+    }
+
+    public function testShippingInfoIsACustomEvent(): void
+    {
+        $name = EventName::tryFrom('add_shipping_info');
+        if ($name === null) {
+            $this->markTestSkipped('add_shipping_info needs silvershop-suite/conversion-tracking 1.1');
+        }
+
+        $js = MetaPixel::create()->trackScript($this->event($name));
+
+        $this->assertStringStartsWith("fbq('trackCustom',\"AddShippingInfo\"", $js);
+        $this->assertStringContainsString('"eventID":"view.7"', $js);
+    }
+
     public function testTrackScriptEmptyForPageView(): void
     {
         $this->assertSame('', MetaPixel::create()->trackScript($this->event(EventName::PAGE_VIEW)));

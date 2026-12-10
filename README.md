@@ -4,7 +4,9 @@ Meta (Facebook / Instagram) connector for [`silvershop-suite/conversion-tracking
 It implements the core's `ConversionProvider` seam for Meta:
 
 - **Meta Pixel (`fbq`)** — base `PageView` + `ViewContent` / `AddToCart` / `InitiateCheckout` / `Purchase`, each
-  carrying `content_ids` / `content_type` / `value` / `currency` / `contents` and the shared **`eventID`**.
+  carrying `content_ids` / `content_type` / `value` / `currency` / `contents` and the shared **`eventID`**. With the
+  stepped checkout (conversion-tracking 1.1+) also `AddPaymentInfo` and `AddShippingInfo`; Meta has no standard event
+  for the last one, so it is sent as a custom event (`trackCustom`).
 - **Conversions API (CAPI)** — a server-to-server `Purchase` send (via the core's queued dispatch job + Guzzle)
   carrying the **same `event_id`**, so Meta **de-duplicates** the browser/server pair.
 - **SHA-256 Advanced Matching** — `em` / `ph` / `fn` / `ln` / `ct` / `st` / `zp` / `country` hashed server-side;
